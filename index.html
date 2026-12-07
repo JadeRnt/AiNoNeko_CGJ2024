@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#081c33">
+    <link rel="stylesheet" href="assets/css/index.css">
+    <title>Ai no Neko</title>
+</head>
+<body id="body" class="state-title">
+
+    <!-- ===== Ecran titre ===== -->
+    <section id="screenTitle" class="screen">
+        <svg viewBox="0 0 600 120" id="title">
+            <path id="curve" d="M50,85 Q300,40 550,85" fill="transparent"/>
+            <text font-size="42" fill="white">
+                <textPath href="#curve" startOffset="50%" text-anchor="middle">
+                    Ai No Neko
+                </textPath>
+            </text>
+        </svg>
+
+        <div id="circle" class="circle"></div>
+
+        <button id="playButton" type="button">Play</button>
+    </section>
+
+    <!-- ===== Animatique d'introduction ===== -->
+    <section id="screenAnimatic" class="animation" hidden>
+        <img src="assets/frames/Animatic/Animatic1.png" alt="Première scène : la chatte câline son chaton" id="frame1" class="frame">
+        <img src="assets/frames/Animatic/Animatic2.png" alt="Deuxième scène : la chatte pleure, le chaton est mort" id="frame2" class="frame">
+        <img src="assets/frames/Animatic/Animatic3.png" alt="Troisième scène : la chatte lève les yeux et voit l'âme du chaton s'échapper" id="frame3" class="frame">
+        <img src="assets/frames/Animatic/Animatic4.png" alt="Quatrième scène : la chatte court après l'âme" id="frame4" class="frame">
+        <img src="assets/frames/Animatic/Animatic5.png" alt="Cinquième scène : la chatte court toujours après l'âme" id="frame5" class="frame">
+        <p class="animatic-hint" id="animaticHint">Touche l'écran ou appuie sur Espace pour continuer</p>
+        <button type="button" id="skipAnimatic" class="small-btn">Passer</button>
+    </section>
+
+    <!-- ===== Jeu principal : les deux chats ===== -->
+    <section id="screenGame" hidden>
+        <div id="panels">
+            <div class="panel" id="panelBlack">
+                <canvas id="canvas1" class="gameCanvas" aria-label="Monde du chat noir"></canvas>
+                <div class="pad" data-side="black">
+                    <button type="button" data-act="left" aria-label="Chat noir : gauche">&#9664;</button>
+                    <button type="button" data-act="jump" aria-label="Chat noir : sauter">&#9650;</button>
+                    <button type="button" data-act="right" aria-label="Chat noir : droite">&#9654;</button>
+                </div>
+            </div>
+            <div class="panel" id="panelWhite">
+                <canvas id="canvas2" class="gameCanvas" aria-label="Monde du chat blanc"></canvas>
+                <div class="pad" data-side="white">
+                    <button type="button" data-act="left" aria-label="Chat blanc : gauche">&#9664;</button>
+                    <button type="button" data-act="jump" aria-label="Chat blanc : sauter">&#9650;</button>
+                    <button type="button" data-act="right" aria-label="Chat blanc : droite">&#9654;</button>
+                </div>
+            </div>
+        </div>
+        <p id="help">
+            <span><b>Chat noir</b> : <span id="helpBlack"></span></span> &nbsp;&middot;&nbsp;
+            <span><b>Chat blanc</b> : &larr; / &rarr; pour marcher, &uarr; pour sauter</span>
+        </p>
+    </section>
+
+    <!-- ===== Fin : les deux chats se sont retrouvés ===== -->
+    <section id="screenEnd" hidden>
+        <img id="endImage" src="assets/frames/Animatic/Animatic1.png" alt="Les deux chats se font un câlin">
+        <h2>Réunis !</h2>
+        <p>Les deux chats se sont enfin retrouvés.</p>
+        <dl class="credits">
+            <div><dt>Code</dt><dd>Jade Renaut, Charlotte Lewis</dd></div>
+            <div><dt>Musique</dt><dd>Rémi Vachalde</dd></div>
+            <div><dt>Dessin</dt><dd>Héloïse Rigaux</dd></div>
+        </dl>
+        <button id="replayButton" type="button">Rejouer</button>
+    </section>
+
+    <!-- ===== Réglages ===== -->
+    <div id="settings" hidden>
+        <div class="settings-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+            <h2 id="settingsTitle">Réglages</h2>
+
+            <fieldset>
+                <legend>Clavier (chat noir)</legend>
+                <label><input type="radio" name="kb" value="azerty"> AZERTY <small>(Q / D, Z pour sauter)</small></label>
+                <label><input type="radio" name="kb" value="qwerty"> QWERTY <small>(A / D, W pour sauter)</small></label>
+            </fieldset>
+
+            <label class="slider">Musique
+                <input type="range" id="musicVol" min="0" max="100" step="5">
+            </label>
+            <label class="slider">Bruitages
+                <input type="range" id="sfxVol" min="0" max="100" step="5">
+            </label>
+
+            <button id="settingsClose" type="button">Fermer</button>
+        </div>
+    </div>
+
+    <!-- ===== Mini-jeux (affichés par-dessus le jeu) ===== -->
+    <div id="miniGame" hidden>
+        <iframe id="miniGameFrame" title="Mini-jeu" allow="autoplay"></iframe>
+    </div>
+
+    <!-- ===== Boutons toujours visibles ===== -->
+    <div id="topbar">
+        <button id="quitMini" type="button" class="small-btn" hidden>&#10005; Quitter</button>
+        <button id="settingsBtn" type="button" class="small-btn" aria-label="Réglages">&#9881;</button>
+        <button id="muteBtn" type="button" class="small-btn" aria-label="Couper le son">&#128266;</button>
+    </div>
+
+    <!-- ===== Images du jeu (préchargées, jamais affichées telles quelles) ===== -->
+    <div id="assets" aria-hidden="true">
+        <!-- Chat noir -->
+        <img id="CSN" src="assets/frames/Black%20Player/CSN.png" alt="">
+        <img id="CSNI" src="assets/frames/Black%20Player/CSNI.png" alt="">
+        <img id="CWN" src="assets/frames/Black%20Player/CWN.png" alt="">
+        <img id="CWNI" src="assets/frames/Black%20Player/CWNI.png" alt="">
+        <img id="CJN" src="assets/frames/Black%20Player/CJN.png" alt="">
+        <img id="CJNI" src="assets/frames/Black%20Player/CJNI.png" alt="">
+
+        <!-- Chat blanc -->
+        <img id="CSB" src="assets/frames/White%20Player/CSB.png" alt="">
+        <img id="CSBI" src="assets/frames/White%20Player/CSBI.png" alt="">
+        <img id="CWB" src="assets/frames/White%20Player/CWB.png" alt="">
+        <img id="CWBI" src="assets/frames/White%20Player/CWBI.png" alt="">
+        <img id="CJB" src="assets/frames/White%20Player/CJB.png" alt="">
+        <img id="CJBI" src="assets/frames/White%20Player/CJBI.png" alt="">
+
+        <!-- Décor du monde noir (de l'arrière-plan vers le sol) -->
+        <img id="layerLeft1" src="assets/layers/left/layer1.png" alt="">
+        <img id="layerLeft2" src="assets/layers/left/layer2.png" alt="">
+        <img id="layerLeft3" src="assets/layers/left/layer3.png" alt="">
+        <img id="layerLeft4" src="assets/layers/left/layer4.png" alt="">
+        <img id="layerLeft5" src="assets/layers/left/layer5.png" alt="">
+        <img id="layerLeft6" src="assets/layers/left/layer6.png" alt="">
+
+        <!-- Décor du monde blanc -->
+        <img id="layerRight1" src="assets/layers/right/layer1.png" alt="">
+        <img id="layerRight2" src="assets/layers/right/layer2.png" alt="">
+        <img id="layerRight3" src="assets/layers/right/layer3.png" alt="">
+        <img id="layerRight4" src="assets/layers/right/layer4.png" alt="">
+
+        <!-- Obstacles -->
+        <img id="house" src="assets/frames/objects/Maison.png" alt="">
+        <img id="mur" src="assets/frames/objects/Mur.png" alt="">
+        <img id="poubelle" src="assets/frames/objects/Poubelle.png" alt="">
+        <img id="table1" src="assets/frames/objects/Table1.png" alt="">
+        <img id="table2" src="assets/frames/objects/Table2.png" alt="">
+        <img id="pillar" src="assets/games/flappy_cat/main/assets/TuyauNuage.png" alt="">
+    </div>
+
+    <!--
+        Scripts classiques (pas de modules ES) : le jeu fonctionne aussi en ouvrant
+        index.html directement depuis le dossier, sans serveur web.
+    -->
+    <script src="assets/js/objects/Settings.js"></script>
+    <script src="assets/js/objects/AudioManager.js"></script>
+    <script src="assets/js/objects/LayerMainPage.js"></script>
+    <script src="assets/js/objects/Layer.js"></script>
+    <script src="assets/js/objects/Background.js"></script>
+    <script src="assets/js/objects/Obstacle.js"></script>
+    <script src="assets/js/objects/Player.js"></script>
+    <script src="assets/js/objects/InputHandler.js"></script>
+    <script src="assets/js/objects/Game.js"></script>
+    <script src="assets/js/objects/MiniGame.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

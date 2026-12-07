@@ -1,0 +1,161 @@
+/*
+ * Memory : deux plateaux (noir / blanc). Il faut retrouver, de l'autre côté,
+ * la jumelle de la carte retournée.
+ *
+ * Mise en page : deux moitiés côte à côte en paysage, l'une au-dessus de l'autre en portrait.
+ * La taille des cartes est calculée pour que les 3 x 3 cartes tiennent toujours dans leur moitié.
+ */
+:root {
+    --gap: 8px;
+    --ratio: 0.7046;            /* largeur / hauteur d'une carte (961 x 1364) */
+    --label: 34px;              /* hauteur de l'intitulé au-dessus du plateau */
+    /* Paysage : une moitié = 50vw x 100dvh */
+    --cw: min(
+        calc((50vw - 5 * var(--gap)) / 3),
+        calc((100dvh - var(--label) - 5 * var(--gap)) / 3 * var(--ratio))
+    );
+}
+
+@media (orientation: portrait) {
+    :root {
+        /* Portrait : une moitié = 100vw x 50dvh */
+        --cw: min(
+            calc((100vw - 5 * var(--gap)) / 3),
+            calc((50dvh - var(--label) - 5 * var(--gap)) / 3 * var(--ratio))
+        );
+    }
+}
+
+body {
+    display: flex;
+    flex-direction: row;
+    color: #fff;
+    background: #103155;
+}
+
+@media (orientation: portrait) {
+    body { flex-direction: column; }
+}
+
+.side {
+    flex: 1 1 50%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+}
+
+.dark  { background: #103155; }
+.light { background: #b3c3c4; color: #103155; }
+
+.label {
+    height: var(--label);
+    line-height: var(--label);
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: .04em;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, var(--cw));
+    gap: var(--gap);
+}
+
+.card {
+    width: var(--cw);
+    aspect-ratio: 961 / 1364;
+    cursor: pointer;
+    perspective: 800px;
+    -webkit-perspective: 800px;
+}
+
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform .45s;
+}
+
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.front, .back {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.back { transform: rotateY(180deg); }
+
+.front img, .back img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.card.matched { cursor: default; }
+
+.glow .card-inner { animation: glowAnimation 1.2s infinite; }
+
+@keyframes glowAnimation {
+    0%   { filter: drop-shadow(0 0 4px #fff); }
+    50%  { filter: drop-shadow(0 0 16px #fff); }
+    100% { filter: drop-shadow(0 0 4px #fff); }
+}
+
+.card.disappear {
+    animation: disappearAnimation .6s forwards;
+}
+
+@keyframes disappearAnimation {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.7); }
+}
+
+#hint {
+    position: fixed;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 92vw;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity .6s;
+    z-index: 5;
+}
+
+#hint.gone { opacity: 0; }
+
+#count {
+    position: fixed;
+    right: 10px;
+    bottom: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    font-size: 14px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* Portrait : le compteur passe au centre pour ne pas masquer une carte */
+@media (orientation: portrait) {
+    #count { right: auto; left: 50%; transform: translateX(-50%); bottom: 40px; }
+}

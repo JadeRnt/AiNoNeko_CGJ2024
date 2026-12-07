@@ -1,0 +1,445 @@
+/* ============================================================
+   Ai no Neko : styles de la page principale
+   Mise en page adaptative : ordinateur, tablette, téléphone (portrait et paysage)
+   ============================================================ */
+
+:root {
+    --gap: 8px;
+    --pad-h: 0px;        /* hauteur des boutons tactiles (0 si pas d'écran tactile) */
+    --help-h: 34px;      /* hauteur de la ligne d'aide sous les plateaux */
+
+    /* Taille maximale du jeu : tout (jeu, mini-jeux, intro) reste dans cette zone, même sur un très grand écran.
+       En portrait, la zone est tournée (600 x 1000). */
+    --stage-w: 1000px;
+    --stage-h: 600px;
+    --panel-max: 488px;  /* 2 plateaux + espaces = 1000 px */
+}
+
+@media (max-aspect-ratio: 9/10) {
+    :root {
+        --stage-w: 600px;
+        --stage-h: 1000px;
+    }
+}
+
+body.touch {
+    --pad-h: 64px;
+    --help-h: 0px;
+}
+
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle at center, #17406e, #081c33) fixed;
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+/* Pendant le jeu : pas de défilement, pas de sélection de texte, pas de zoom au double toucher */
+body.state-animatic,
+body.state-game {
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+/* Les images du jeu sont chargées mais jamais affichées directement */
+#assets {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* ---------- Boutons ronds en haut à droite (son, quitter) ---------- */
+#topbar {
+    position: fixed;
+    top: max(6px, env(safe-area-inset-top));
+    right: max(6px, env(safe-area-inset-right));
+    display: flex;
+    gap: 6px;
+    z-index: 1000;
+}
+
+.small-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 16px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.small-btn:hover { background: rgba(0, 0, 0, .65); }
+
+/* ============================================================
+   Ecran titre
+   ============================================================ */
+#screenTitle {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 24px;
+}
+
+#title {
+    width: 500px;
+    max-width: 90%;
+    margin: 20px auto 10px auto;
+    display: block;
+}
+
+#title text {
+    fill: white;
+    font-size: 42px;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .6));
+}
+
+path { fill: transparent; }
+
+.circle {
+    position: relative;
+    width: min(500px, 92vw);
+    aspect-ratio: 500 / 320;
+    overflow: hidden;
+    border-radius: 30px;
+    background: #fff;
+}
+
+/* Les calques (550 x 350) débordent un peu du cadre (500 x 320) : on les met à l'échelle */
+.circle .layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 110%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+}
+
+#playButton,
+#replayButton {
+    margin-top: 20px;
+    width: 200px;
+    height: 60px;
+    font-size: 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(45deg, #ffffff, #d0e4ff);
+    color: #0b2540;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    transition: transform .2s;
+    font-family: inherit;
+}
+
+#playButton:hover,
+#replayButton:hover { transform: scale(1.05); }
+
+#playButton:disabled { opacity: .6; cursor: progress; }
+
+/* Petits écrans en hauteur (téléphone en paysage) : on resserre l'écran titre */
+@media (max-height: 520px) {
+    #title { width: 300px; margin-top: 8px; }
+    .circle { width: min(360px, 60vw); }
+    #playButton { height: 48px; margin-top: 12px; }
+}
+
+/* ============================================================
+   Animatique
+   ============================================================ */
+.animation {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.frame {
+    position: absolute;
+    max-width: min(96vw, var(--stage-w));
+    max-height: min(78dvh, calc(var(--stage-h) - 40px));
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    pointer-events: none;
+}
+
+.frame.visible { opacity: 1; }
+
+.animatic-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 0 12px;
+    text-align: center;
+    color: #888;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+#skipAnimatic {
+    position: absolute;
+    top: max(6px, env(safe-area-inset-top));
+    left: max(6px, env(safe-area-inset-left));
+}
+
+/* ============================================================
+   Jeu : deux plateaux, côte à côte (paysage) ou empilés (portrait)
+   ============================================================ */
+#screenGame {
+    --size: min(
+        var(--panel-max),
+        calc((100vw - 3 * var(--gap)) / 2),
+        calc(100dvh - var(--pad-h) - var(--help-h) - 2 * var(--gap) - 6px)
+    );
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#panels {
+    display: flex;
+    flex-direction: row;
+    gap: var(--gap);
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: var(--size);
+}
+
+.gameCanvas {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    border: 3px solid #000;
+    background: #000;
+    touch-action: none;
+}
+
+.pad {
+    display: none;
+    gap: 8px;
+    height: var(--pad-h);
+    touch-action: none;
+}
+
+body.touch .pad { display: flex; }
+
+.pad button {
+    flex: 1;
+    border: 0;
+    border-radius: 14px;
+    font-size: 26px;
+    line-height: 1;
+    color: #fff;
+    background: rgba(255, 255, 255, .18);
+    touch-action: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.pad button.on { background: rgba(255, 255, 255, .5); }
+
+#help {
+    height: var(--help-h);
+    margin: 6px 0 0;
+    padding: 0 10px;
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: center;
+    color: #cfe0f5;
+    display: flex;
+    align-items: center;
+}
+
+body.touch #help { display: none; }
+
+/* Portrait : le plateau du chat noir au-dessus, celui du chat blanc en dessous */
+@media (max-aspect-ratio: 9/10) {
+    #screenGame {
+        --size: min(
+            var(--panel-max),
+            calc(100vw - 2 * var(--gap)),
+            calc((100dvh - 2 * var(--pad-h) - var(--help-h) - 3 * var(--gap) - 12px) / 2)
+        );
+    }
+    #panels { flex-direction: column; align-items: center; }
+    /* Sur petit écran, l'aide tient sur deux lignes */
+    #help { font-size: 13px; }
+}
+
+/* ============================================================
+   Fin
+   ============================================================ */
+#screenEnd {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 56px 16px 24px;
+    overflow-y: auto;
+    text-align: center;
+    background: rgba(5, 15, 30, .96);
+    animation: fadeIn 1.2s ease-in-out both;
+}
+
+/* margin:auto centre le contenu s'il tient à l'écran, et le laisse défiler sinon */
+#screenEnd > :first-child { margin-top: auto; }
+#screenEnd > :last-child { margin-bottom: auto; }
+
+#endImage {
+    display: block;
+    max-width: min(92vw, 640px);
+    max-height: 42dvh;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+#screenEnd h2 { margin: 8px 0 0; font-size: clamp(30px, 8vw, 56px); }
+#screenEnd p  { margin: 0; font-size: clamp(16px, 4vw, 22px); }
+
+.credits {
+    margin: 14px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: clamp(14px, 3.6vw, 18px);
+    color: #cfe0f5;
+}
+.credits div { display: flex; gap: 10px; justify-content: center; }
+.credits dt { font-weight: bold; color: #fff; }
+.credits dt::after { content: " :"; }
+.credits dd { margin: 0; }
+
+/* ============================================================
+   Réglages
+   ============================================================ */
+#settings {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .6);
+}
+
+.settings-box {
+    width: min(380px, 100%);
+    padding: 20px;
+    border-radius: 16px;
+    background: #12304f;
+    border: 1px solid rgba(255, 255, 255, .25);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-box h2 { margin: 0; font-size: 22px; }
+
+.settings-box fieldset {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-box small { opacity: .7; }
+.settings-box label { cursor: pointer; }
+
+.settings-box .slider {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.settings-box button {
+    align-self: flex-end;
+    padding: 10px 22px;
+    font-size: 16px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #fff, #d0e4ff);
+    color: #0b2540;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ============================================================
+   Mini-jeux : plein écran, par-dessus le jeu
+   ============================================================ */
+#miniGame {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050d18;
+}
+
+/* Le mini-jeu occupe au plus la même zone que le reste du jeu, centrée */
+#miniGameFrame {
+    display: block;
+    width: min(100vw, var(--stage-w));
+    height: min(100vh, var(--stage-h));
+    height: min(100dvh, var(--stage-h));
+    border: 0;
+    background: #000;
+}

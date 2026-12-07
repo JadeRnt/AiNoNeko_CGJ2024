@@ -1,0 +1,18 @@
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #081c33;
+}
+
+/* Le canvas est carré et prend la plus grande taille possible sans déformation,
+   en laissant la place aux boutons tactiles. */
+#canvas1 {
+    --s: min(100vw, calc(100dvh - var(--padH)));
+    display: block;
+    width: var(--s);
+    height: var(--s);
+    margin-bottom: var(--padH);
+    background: #EDA049;
+    touch-action: none;
+}

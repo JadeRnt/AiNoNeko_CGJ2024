@@ -1,0 +1,22 @@
+/* Pas de boutons tactiles dans ce jeu : on touche l'écran directement */
+html.touch { --padH: 0px; }
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #081c33;
+}
+
+/* Le canvas garde ses proportions (500x344) et remplit au mieux l'écran,
+   en laissant la place aux boutons tactiles. */
+canvas {
+    display: block;
+    width: min(100vw, calc((100dvh - var(--padH)) * 500 / 344));
+    height: auto;
+    aspect-ratio: 500 / 344;
+    max-height: calc(100dvh - var(--padH));
+    margin-bottom: var(--padH);
+    touch-action: none;
+    cursor: pointer;
+}

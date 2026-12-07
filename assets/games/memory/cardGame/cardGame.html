@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Memory</title>
+    <link href="./cardGameStyle.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="side dark">
+    <div class="label">Chat noir</div>
+    <div id="game-board-1" class="board"></div>
+</div>
+<div class="side light">
+    <div class="label">Chat blanc</div>
+    <div id="game-board-2" class="board"></div>
+</div>
+
+<div id="hint">Retourne une carte d'un côté, puis sa jumelle de l'autre côté.</div>
+<div id="count">0 / 9</div>
+
+<script src="../../shared.js"></script>
+<script src="./cardGameLogic.js"></script>
+</body>
+</html>
